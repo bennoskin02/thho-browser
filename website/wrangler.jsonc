@@ -1,0 +1,13 @@
+{
+  // Download-Seite für thho.win (statische Dateien über Cloudflare Workers)
+  "name": "thho-win",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "thho.win", "custom_domain": true },
+    { "pattern": "www.thho.win", "custom_domain": true }
+  ]
+}
