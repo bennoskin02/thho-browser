@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THHO Browser – privat surfen ohne Google</title>
+  <meta name="description" content="THHO Browser für Windows 11: ohne Google, mit Tracker- und Werbeblocker und kostenlosem VPN über Tor. Kostenlos herunterladen." />
+  <meta property="og:title" content="THHO Browser" />
+  <meta property="og:description" content="Privat surfen ohne Google. Werbeblocker und kostenloser VPN eingebaut." />
+  <meta property="og:image" content="img/start.png" />
+  <style>
+    :root { --bg: #111217; --card: #1a1c23; --field: #23252f; --line: #2c2e38; --text: #e6e7ee; --muted: #8a8d9b; --accent: #7c6cff; --ok: #6ee28a; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header { display: flex; align-items: center; gap: 16px; padding: 22px 0; }
+    .logo { font-weight: 700; letter-spacing: 4px; font-size: 20px; text-decoration: none; }
+    .logo span { color: var(--accent); }
+    header nav { margin-left: auto; display: flex; gap: 22px; }
+    header nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+    header nav a:hover { color: var(--text); }
+
+    .hero { text-align: center; padding: 64px 0 40px; }
+    .hero h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; margin: 0 0 18px; font-weight: 700; letter-spacing: -1px; }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 19px; max-width: 620px; margin: 0 auto 32px; }
+    .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; text-decoration: none;
+      padding: 15px 28px; border-radius: 14px; font-weight: 600; font-size: 17px; transition: background .15s, transform .15s; }
+    .cta:hover { background: #6d5cf0; transform: translateY(-1px); }
+    .cta svg { width: 20px; height: 20px; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 14px; }
+
+    .shot { margin: 48px auto 0; max-width: 1040px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+      box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(124,108,255,.08); }
+    .shot img { display: block; width: 100%; height: auto; }
+
+    section { padding: 80px 0 20px; }
+    h2 { font-size: 32px; margin: 0 0 8px; letter-spacing: -.5px; }
+    .lead { color: var(--muted); margin: 0 0 36px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+    .card .ic { width: 40px; height: 40px; border-radius: 11px; background: #2a2550; color: #c4bbff; display: grid; place-items: center; margin-bottom: 14px; }
+    .card .ic svg { width: 20px; height: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: center; }
+    .split img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
+    .split ul { padding-left: 20px; color: var(--muted); }
+    .split li { margin-bottom: 6px; }
+
+    .steps { counter-reset: s; display: grid; gap: 12px; padding: 0; list-style: none; }
+    .steps li { counter-increment: s; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 16px 60px; position: relative; color: var(--muted); }
+    .steps li b { color: var(--text); }
+    .steps li::before { content: counter(s); position: absolute; left: 18px; top: 15px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+
+    .final { text-align: center; padding: 90px 0 70px; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 26px 0 40px; }
+    footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; }
+    footer a { color: var(--muted); }
+    @media (max-width: 760px) { .split { grid-template-columns: 1fr; } header nav { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="/">TH<span>H</span>O</a>
+      <nav>
+        <a href="#funktionen">Funktionen</a>
+        <a href="#vpn">VPN</a>
+        <a href="#installieren">Installieren</a>
+        <a href="https://github.com/bennoskin02/thho-browser">GitHub</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <h1>Surfen ohne Google.<br /><em>Einfach privat.</em></h1>
+      <p>Der THHO Browser blockiert Tracker und Werbung, hat einen kostenlosen VPN eingebaut und schickt keine Daten an Google. Kostenlos für Windows.</p>
+      <a class="cta" href="https://github.com/bennoskin02/thho-browser/releases/latest/download/THHO-Browser-Setup.exe">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Für Windows herunterladen
+      </a>
+      <div class="meta">Version 1.0.0 · Windows 10 und 11 · 64 Bit · kostenlos</div>
+      <div class="shot"><img src="img/web.png" alt="THHO Browser mit geöffneter Webseite" width="1280" height="820" /></div>
+    </div>
+
+    <section id="funktionen">
+      <h2>Was drin ist</h2>
+      <p class="lead">Alles eingebaut, keine Erweiterungen nötig.</p>
+      <div class="grid">
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>Tracker- und Werbeblocker</h3><p>Blockiert Werbung und Tracker auf jeder Seite. Ganze Webseiten werden nie gesperrt.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+          <h3>Kostenloser VPN</h3><p>Verbirgt deine IP-Adresse über das Tor-Netzwerk. Land frei wählbar oder zufällig.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="9"/></svg></div>
+          <h3>Keine Google-Dienste</h3><p>Kein Google-Konto, keine Telemetrie, Suche über DuckDuckGo.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+          <h3>Verlauf im Griff</h3><p>Durchsuchen, einzelne Einträge oder alles auf einmal löschen, Cookies auf Wunsch mit.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="7" cy="8" r=".6"/><circle cx="10" cy="8" r=".6"/><circle cx="13" cy="8" r=".6"/></svg></div>
+          <h3>Schönes Fenster</h3><p>Dunkles Design, abgerundete Ecken und die drei bunten Punkte oben links.</p></div>
+        <div class="card"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          <h3>Konto freiwillig</h3><p>Du brauchst kein Konto. Wenn du eins willst, bleibt es nur auf deinem PC.</p></div>
+      </div>
+    </section>
+
+    <section id="vpn">
+      <div class="split">
+        <div>
+          <h2>VPN mit einem Klick</h2>
+          <p class="lead">Kostenlos, ohne Anmeldung, direkt im Browser.</p>
+          <ul>
+            <li>Land aussuchen, z. B. Deutschland, Schweiz oder USA</li>
+            <li>Oder zufällig verlagern lassen</li>
+            <li>Läuft über das Tor-Netzwerk</li>
+          </ul>
+          <p class="lead" style="font-size:14px">Über Tor sind manche Seiten langsamer oder zeigen ein Captcha.</p>
+        </div>
+        <img src="img/vpn.png" alt="VPN-Auswahl im THHO Browser" width="1280" height="820" loading="lazy" />
+      </div>
+    </section>
+
+    <section id="installieren">
+      <h2>So installierst du ihn</h2>
+      <p class="lead">Dauert unter einer Minute.</p>
+      <ol class="steps">
+        <li><b>Installer herunterladen</b> über den Knopf oben.</li>
+        <li><b>Doppelklick</b> auf die Datei. Falls Windows „Der Computer wurde durch Windows geschützt“ zeigt: „Weitere Informationen“ und dann „Trotzdem ausführen“. Das kommt, weil der Installer noch nicht digital signiert ist.</li>
+        <li><b>Fertig.</b> Der Browser startet von selbst und liegt auf dem Desktop und im Startmenü.</li>
+      </ol>
+    </section>
+
+    <div class="final">
+      <h2>Bereit?</h2>
+      <p class="lead">Kostenlos, ohne Konto, ohne Google.</p>
+      <a class="cta" href="https://github.com/bennoskin02/thho-browser/releases/latest/download/THHO-Browser-Setup.exe">
+        <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        THHO Browser herunterladen
+      </a>
+    </div>
+  </div>
+  <footer>
+    <div class="wrap">
+      <span>© THHO</span>
+      <a href="https://github.com/bennoskin02/thho-browser">Quellcode auf GitHub</a>
+      <a href="https://thho.site">thho.site</a>
+      <span>Tor ist eine Marke des Tor Project. Der THHO Browser ist kein Produkt des Tor Project.</span>
+    </div>
+  </footer>
+</body>
+</html>

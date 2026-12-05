@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:;" />
+  <title>THHO Browser</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="frame">
+    <header id="titlebar">
+      <div id="lights">
+        <button class="light red" id="btn-close" title="Schließen" aria-label="Schließen">
+          <svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg>
+        </button>
+        <button class="light yellow" id="btn-min" title="Minimieren" aria-label="Minimieren">
+          <svg viewBox="0 0 10 10"><path d="M2 5h6"/></svg>
+        </button>
+        <button class="light green" id="btn-max" title="Maximieren" aria-label="Maximieren">
+          <svg viewBox="0 0 10 10"><path d="M3 3h4v4H3z"/></svg>
+        </button>
+      </div>
+      <div id="tabs"></div>
+      <button id="btn-newtab" class="icon-btn" title="Neuer Tab (Strg+T)" aria-label="Neuer Tab">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="drag-space"></div>
+    </header>
+
+    <nav id="toolbar">
+      <button class="icon-btn" id="btn-back" title="Zurück (Alt+Links)" aria-label="Zurück">
+        <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-fwd" title="Vorwärts (Alt+Rechts)" aria-label="Vorwärts">
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-reload" title="Neu laden (F5)" aria-label="Neu laden">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-home" title="Startseite" aria-label="Startseite">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>
+      </button>
+
+      <form id="urlform" autocomplete="off">
+        <span id="lock" title="Verbindung">
+          <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </span>
+        <input id="url" type="text" spellcheck="false" placeholder="Suchen oder Adresse eingeben" />
+      </form>
+
+      <button class="pill" id="btn-vpn" title="VPN: verschleiert deine IP-Adresse">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="vpn-label">VPN aus</span>
+      </button>
+      <button class="pill shield" id="btn-shield" title="Blockierte Tracker und Werbung auf dieser Seite">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span id="shield-label">0 blockiert</span>
+      </button>
+      <button class="icon-btn" id="btn-history" title="Verlauf (Strg+H)" aria-label="Verlauf">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-account" title="Konto" aria-label="Konto">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-menu" title="Menü" aria-label="Menü">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>
+      </button>
+    </nav>
+    <div id="progress"></div>
+
+    <div id="content">
+      <main id="views"></main>
+
+    </div>
+
+    <div id="vpn-pop" class="pop hidden">
+      <div class="pop-title">VPN</div>
+      <p class="muted">Such dir aus, in welchem Land du erscheinen willst, oder lass dich zufällig verlagern.</p>
+      <label class="muted small">Standort</label>
+      <select id="vpn-country"></select>
+      <button class="btn primary wide" id="vpn-toggle">Verbinden</button>
+      <p class="muted small">Läuft über das Tor-Netzwerk. Manche Seiten sind darüber langsamer oder zeigen ein Captcha.</p>
+    </div>
+
+    <div id="menu" class="pop hidden">
+      <button data-action="newtab">Neuer Tab <kbd>Strg+T</kbd></button>
+      <button data-action="history">Verlauf <kbd>Strg+H</kbd></button>
+      <button data-action="account">Konto</button>
+      <button data-action="zoomin">Vergrößern <kbd>Strg++</kbd></button>
+      <button data-action="zoomout">Verkleinern <kbd>Strg+-</kbd></button>
+      <button data-action="zoomreset">Zoom zurücksetzen <kbd>Strg+0</kbd></button>
+      <button data-action="devtools">Entwicklertools <kbd>F12</kbd></button>
+    </div>
+
+    <div id="modal-bg" class="hidden">
+      <section id="modal-account" class="modal hidden">
+        <div class="modal-head"><h2>Konto</h2><button class="icon-btn modal-x" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div id="acc-out">
+          <p class="muted">Ein Konto ist freiwillig. Es wird nur auf diesem PC gespeichert.</p>
+          <div class="seg"><button id="acc-tab-login" class="on">Anmelden</button><button id="acc-tab-reg">Konto erstellen</button></div>
+          <form id="acc-form">
+            <input id="acc-name" placeholder="Name" autocomplete="username" />
+            <input id="acc-pass" type="password" placeholder="Passwort" autocomplete="current-password" />
+            <p id="acc-error" class="error hidden"></p>
+            <button class="btn primary wide" id="acc-submit" type="submit">Anmelden</button>
+          </form>
+        </div>
+        <div id="acc-in" class="hidden">
+          <div class="acc-card">
+            <div class="avatar" id="acc-avatar">T</div>
+            <div><b id="acc-display"></b><div class="muted small" id="acc-since"></div></div>
+          </div>
+          <div class="acc-stats">
+            <div><small>Downloads</small><b id="acc-dl"></b></div>
+          </div>
+          <button class="btn wide" id="acc-logout">Abmelden</button>
+        </div>
+      </section>
+
+      <section id="modal-history" class="modal wide hidden">
+        <div class="modal-head"><h2>Verlauf</h2><button class="icon-btn modal-x" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="row">
+          <input id="hist-search" placeholder="Verlauf durchsuchen" />
+          <button class="btn danger" id="hist-clear">Alles löschen</button>
+        </div>
+        <label class="small muted"><input type="checkbox" id="hist-cookies" /> Auch Cookies und gespeicherte Anmeldungen auf Websites löschen</label>
+        <div id="hist-list"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

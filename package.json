@@ -1,0 +1,41 @@
+{
+    "name":  "thho-browser",
+    "productName":  "THHO Browser",
+    "version":  "1.0.0",
+    "description":  "THHO Browser - privat, ohne Google, mit Tracker-Blocker und Tor-Schutz",
+    "main":  "src/main.js",
+    "scripts":  {
+                    "start":  "electron .",
+                    "build":  "node scripts/get-tor.js \u0026\u0026 electron-builder --win",
+                    "get-tor":  "node scripts/get-tor.js"
+                },
+    "build":  {
+                  "appId":  "de.thho.browser",
+                  "productName":  "THHO Browser",
+                  "win":  {
+                              "target":  "nsis"
+                          },
+                  "files":  [
+                                "src/**/*",
+                                "package.json"
+                            ],
+                  "extraResources":  [
+                                         {
+                                             "from":  "tor",
+                                             "to":  "tor",
+                                             "filter":  [
+                                                            "**/*"
+                                                        ]
+                                         }
+                                     ],
+                  "artifactName":  "THHO-Browser-Setup-${version}.${ext}"
+              },
+    "devDependencies":  {
+                            "electron":  "^45.6.1",
+                            "electron-builder":  "^26.18.0"
+                        },
+    "dependencies":  {
+                         "@ghostery/adblocker-electron":  "^2.20.3"
+                     },
+    "license":  "MIT"
+}

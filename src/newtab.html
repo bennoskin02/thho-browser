@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action https://duckduckgo.com;" />
+  <title>Neuer Tab</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #16171d; color: #e6e7ee;
+      font: 14px/1.4 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; }
+    .logo { font-size: 64px; font-weight: 600; letter-spacing: 10px; color: #fff; }
+    .logo span { color: #7c6cff; }
+    form { width: min(620px, 90%); display: flex; align-items: center; gap: 12px;
+      background: #23252f; border-radius: 28px; padding: 0 22px; height: 54px; border: 1px solid transparent; }
+    form:focus-within { border-color: #7c6cff; }
+    input { flex: 1; background: none; border: none; outline: none; color: #e6e7ee; font: inherit; font-size: 16px; }
+    input::placeholder { color: #8a8d9b; }
+    svg { width: 20px; height: 20px; fill: none; stroke: #8a8d9b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tiles { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+    .tile { width: 84px; text-align: center; color: #8a8d9b; text-decoration: none; font-size: 12px; }
+    .tile div { width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 14px; background: #23252f;
+      display: grid; place-items: center; font-size: 20px; font-weight: 600; color: #e6e7ee; }
+    .tile:hover div { background: #2a2d38; }
+    .tile:hover { color: #e6e7ee; }
+    .tile.pinned { color: #c4bbff; }
+    .stats { display: flex; gap: 12px; }
+    .stat { background: #1d1f27; border-radius: 12px; padding: 12px 18px; min-width: 150px; }
+    .stat small { color: #8a8d9b; font-size: 12px; }
+    .stat b { display: block; font-size: 22px; font-weight: 500; margin-top: 2px; }
+    .note { color: #5f6270; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="logo">TH<span>H</span>O</div>
+  <form action="https://duckduckgo.com/" method="get">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input name="q" placeholder="Privat suchen mit DuckDuckGo" autofocus />
+  </form>
+  <div class="tiles" id="tiles"></div>
+  <div class="stats">
+    <div class="stat"><small>Tracker blockiert</small><b id="trackers">0</b></div>
+    <div class="stat"><small>Werbung blockiert</small><b id="ads">0</b></div>
+    <div class="stat"><small>VPN</small><b id="tor">Aus</b></div>
+  </div>
+  <div class="note">Keine Google-Dienste · Konto freiwillig · Keine Telemetrie</div>
+  <script>
+    const COLORS = ['#ff5f57', '#7c6cff', '#28c840', '#febc2e', '#ff6b35', '#4fb3ff', '#e86bd1'];
+    function tile(t, i) {
+      const a = document.createElement('a');
+      a.className = 'tile' + (t.pinned ? ' pinned' : '');
+      a.href = t.url;
+      a.title = t.pinned ? t.url + ' (angepinnt)' : t.url;
+      const box = document.createElement('div');
+      box.textContent = t.pinned ? 'TH' : (t.name || '?').charAt(0).toUpperCase();
+      box.style.color = t.pinned ? '#ffffff' : COLORS[i % COLORS.length];
+      if (t.pinned) box.style.background = '#7c6cff';
+      a.appendChild(box);
+      a.appendChild(document.createTextNode(t.name));
+      return a;
+    }
+    window.setData = (d) => {
+      const s = d.stats || {};
+      document.getElementById('trackers').textContent = (s.trackers || 0).toLocaleString('de-DE');
+      document.getElementById('ads').textContent = (s.ads || 0).toLocaleString('de-DE');
+      const v = document.getElementById('tor');
+      v.textContent = d.vpn || 'Aus';
+      v.style.color = d.vpn ? '#6ee28a' : '';
+      const box = document.getElementById('tiles');
+      box.innerHTML = '';
+      (d.tiles || []).forEach((t, i) => box.appendChild(tile(t, i)));
+    };
+  </script>
+</body>
+</html>
