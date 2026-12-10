@@ -12,8 +12,13 @@ Privat surfen ohne Google. Ein Desktop-Browser für Windows 10 und 11 mit eingeb
 - VPN über das Tor-Netzwerk, Land wählbar oder zufällig
 - Keine Google-Dienste, keine Telemetrie, Suche über DuckDuckGo
 - Tabs, Verlauf (durchsuchen und löschen), Startseite mit den meistbesuchten Seiten
-- Optionales lokales Konto (wird nur auf dem eigenen PC gespeichert)
+- Tabs merken: offene Tabs bleiben nach dem Schließen erhalten (Einstellung)
+- Suchvorschläge in der Adressleiste (über DuckDuckGo)
+- Werkzeuge-Panel (Menü): legale Entwickler-/Sicherheits-Tools – Base64, URL, Hash, JWT, Header, Cookies, Quelltext, User-Agent
+- Konto zum Anmelden auf mehreren PCs; Einstellungen und Tabs werden synchronisiert
 - Dunkles Design, abgerundetes Fenster mit drei Punkten oben links
+
+Das Konto läuft über einen kleinen Cloudflare-Worker unter `api/` (Daten in Cloudflare KV, Passwörter nur als PBKDF2-Hash).
 
 ## Selbst bauen
 

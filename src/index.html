@@ -46,6 +46,7 @@
           <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
         </span>
         <input id="url" type="text" spellcheck="false" placeholder="Suchen oder Adresse eingeben" />
+        <div id="suggest" class="hidden"></div>
       </form>
 
       <button class="pill" id="btn-vpn" title="VPN: verschleiert deine IP-Adresse">
@@ -86,17 +87,20 @@
       <button data-action="newtab">Neuer Tab <kbd>Strg+T</kbd></button>
       <button data-action="history">Verlauf <kbd>Strg+H</kbd></button>
       <button data-action="account">Konto</button>
+      <button data-action="settings">Einstellungen</button>
       <button data-action="zoomin">Vergrößern <kbd>Strg++</kbd></button>
       <button data-action="zoomout">Verkleinern <kbd>Strg+-</kbd></button>
       <button data-action="zoomreset">Zoom zurücksetzen <kbd>Strg+0</kbd></button>
+      <div class="menu-sep"></div>
       <button data-action="devtools">Entwicklertools <kbd>F12</kbd></button>
+      <button data-action="tools">Werkzeuge</button>
     </div>
 
     <div id="modal-bg" class="hidden">
       <section id="modal-account" class="modal hidden">
         <div class="modal-head"><h2>Konto</h2><button class="icon-btn modal-x" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div id="acc-out">
-          <p class="muted">Ein Konto ist freiwillig. Es wird nur auf diesem PC gespeichert.</p>
+          <p class="muted">Ein Konto ist freiwillig. Damit meldest du dich auch auf anderen PCs an, und deine Einstellungen und Tabs sind überall dabei.</p>
           <div class="seg"><button id="acc-tab-login" class="on">Anmelden</button><button id="acc-tab-reg">Konto erstellen</button></div>
           <form id="acc-form">
             <input id="acc-name" placeholder="Name" autocomplete="username" />
@@ -113,8 +117,31 @@
           <div class="acc-stats">
             <div><small>Downloads</small><b id="acc-dl"></b></div>
           </div>
+          <p class="muted small sync-note"><svg viewBox="0 0 24 24" class="mini"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2"/><path d="M18 4v5h-5M6 20v-5h5"/></svg> Einstellungen und Tabs werden mit deinem Konto synchronisiert.</p>
           <button class="btn wide" id="acc-logout">Abmelden</button>
         </div>
+      </section>
+
+      <section id="modal-settings" class="modal hidden">
+        <div class="modal-head"><h2>Einstellungen</h2><button class="icon-btn modal-x" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <label class="setting"><div><b>Tabs merken</b><div class="muted small">Beim Schließen offene Tabs behalten und beim nächsten Start wieder öffnen.</div></div><input type="checkbox" id="set-restore" class="switch" /></label>
+        <label class="setting"><div><b>Suchvorschläge</b><div class="muted small">Während des Tippens Vorschläge in der Adressleiste anzeigen (über DuckDuckGo).</div></div><input type="checkbox" id="set-suggest" class="switch" /></label>
+      </section>
+
+      <section id="modal-tools" class="modal wide hidden">
+        <div class="modal-head"><h2>Werkzeuge</h2><button class="icon-btn modal-x" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <p class="muted small">Legale Entwickler- und Sicherheits-Tools. Sie arbeiten nur mit deiner Eingabe oder der aktuellen Seite in diesem Browser.</p>
+        <div class="tool-tabs" id="tool-tabs">
+          <button class="on" data-tool="base64">Base64</button>
+          <button data-tool="url">URL</button>
+          <button data-tool="hash">Hash</button>
+          <button data-tool="jwt">JWT</button>
+          <button data-tool="headers">Header</button>
+          <button data-tool="cookies">Cookies</button>
+          <button data-tool="source">Quelltext</button>
+          <button data-tool="ua">User-Agent</button>
+        </div>
+        <div id="tool-body"></div>
       </section>
 
       <section id="modal-history" class="modal wide hidden">

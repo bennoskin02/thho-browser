@@ -1,0 +1,12 @@
+{
+  // THHO Konto-Server (api.thho.win)
+  "name": "thho-api",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [
+    { "binding": "THHO_USERS", "id": "e122d3580ef24dd588a190698f3a77aa" }
+  ],
+  "routes": [
+    { "pattern": "api.thho.win", "custom_domain": true }
+  ]
+}

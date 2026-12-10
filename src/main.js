@@ -17,7 +17,7 @@ app.commandLine.appendSwitch('disable-features',
 app.commandLine.appendSwitch('force-webrtc-ip-handling-policy', 'disable_non_proxied_udp');
 app.setName('THHO Browser');
 // Testmodus: eigenes, leeres Profil, damit Tests nie echte Daten anfassen
-if (process.env.THHO_SCREENSHOT) app.setPath('userData', path.join(require('os').tmpdir(), 'thho-test-profile'));
+if (process.env.THHO_SCREENSHOT) app.setPath('userData', process.env.THHO_PROFILE || path.join(require('os').tmpdir(), 'thho-test-profile'));
 
 const PARTITION = 'persist:thho';
 const UA_SUFFIX_RE = /\s(Electron|thho-browser|THHO Browser)\/[\d.]+/g;
@@ -27,20 +27,27 @@ const VPN_COUNTRIES = {
   de: 'Deutschland', nl: 'Niederlande', ch: 'Schweiz', at: 'Österreich', se: 'Schweden',
   fi: 'Finnland', no: 'Norwegen', fr: 'Frankreich', gb: 'Großbritannien', us: 'USA', ca: 'Kanada', ro: 'Rumänien',
 };
+// THHO Konto-Server (für Anmeldung auf mehreren PCs)
+const API = process.env.THHO_API || 'https://api.thho.win';
 
 let win = null;
 let blocker = null;
 
 // ---------- Speicher (lokal auf diesem PC) ----------
 const storeFile = () => path.join(app.getPath('userData'), 'thho-store.json');
+const DEFAULT_SETTINGS = { restoreTabs: true, suggestions: true };
 let store = {
   stats: { trackers: 0, ads: 0 },
-  history: [],          // { url, title, ts }
-  accounts: {},         // name -> { display, salt, hash, created, downloads }
-  current: null,        // angemeldeter Kontoname
+  history: [],              // { url, title, ts }
+  settings: { ...DEFAULT_SETTINGS },
+  savedTabs: { urls: [], active: 0 },
+  auth: null,               // { token, name, created } – Cloud-Konto
+  downloads: 0,
 };
 function loadStore() {
   try { store = { ...store, ...JSON.parse(fs.readFileSync(storeFile(), 'utf8')) }; } catch {}
+  store.settings = { ...DEFAULT_SETTINGS, ...(store.settings || {}) };
+  if (!store.savedTabs || !Array.isArray(store.savedTabs.urls)) store.savedTabs = { urls: [], active: 0 };
 }
 let saveTimer;
 function saveStore(now = false) {
@@ -52,47 +59,79 @@ function saveStore(now = false) {
 function send(channel, ...args) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
 }
-function currentAccount() { return store.current ? store.accounts[store.current] : null; }
 
 function accountInfo() {
-  const acc = currentAccount();
-  return {
-    loggedIn: !!acc,
-    name: acc ? acc.display : null,
-    downloads: acc ? acc.downloads || 0 : 0,
-    created: acc ? acc.created : null,
-  };
+  const a = store.auth;
+  return { loggedIn: !!a, name: a ? a.name : null, created: a ? a.created : null, downloads: store.downloads || 0 };
 }
 
-// ---------- Konten ----------
-function hashPassword(password, salt) {
-  return crypto.scryptSync(password, salt, 64).toString('hex');
+// ---------- Cloud-Konto ----------
+async function apiFetch(apiPath, { method = 'GET', token, body } = {}) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(API + apiPath, {
+      method, signal: ctrl.signal,
+      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let data = null; try { data = await res.json(); } catch {}
+    return { status: res.status, data };
+  } finally { clearTimeout(t); }
 }
-function register(name, password) {
-  name = String(name || '').trim();
-  if (!/^[\w.\-äöüÄÖÜß]{3,24}$/.test(name)) return { error: 'Der Name braucht 3 bis 24 Zeichen (Buchstaben, Zahlen, Punkt, Strich).' };
-  if (String(password || '').length < 6) return { error: 'Das Passwort braucht mindestens 6 Zeichen.' };
-  if (store.accounts[name.toLowerCase()]) return { error: 'Diesen Namen gibt es schon. Melde dich an oder nimm einen anderen.' };
-  const salt = crypto.randomBytes(16).toString('hex');
-  store.accounts[name.toLowerCase()] = { display: name, salt, hash: hashPassword(password, salt), created: Date.now(), downloads: 0 };
-  store.current = name.toLowerCase();
+const OFFLINE = 'Keine Verbindung zum THHO-Konto-Server. Bist du online?';
+
+async function register(name, password) {
+  let r; try { r = await apiFetch('/register', { method: 'POST', body: { name, password } }); } catch { return { error: OFFLINE }; }
+  if (r.status !== 200) return { error: (r.data && r.data.error) || 'Konto konnte nicht erstellt werden.' };
+  store.auth = { token: r.data.token, name: r.data.profile.name, created: r.data.profile.created };
   saveStore(true);
+  pushSync(); // lokale Einstellungen/Tabs ins Konto hochladen
   return { ok: true, info: accountInfo() };
 }
-function login(name, password) {
-  const key = String(name || '').trim().toLowerCase();
-  const acc = store.accounts[key];
-  if (!acc) return { error: 'Dieses Konto gibt es nicht.' };
-  const h = hashPassword(String(password || ''), acc.salt);
-  if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(acc.hash, 'hex'))) return { error: 'Das Passwort stimmt nicht.' };
-  store.current = key;
+async function login(name, password) {
+  let r; try { r = await apiFetch('/login', { method: 'POST', body: { name, password } }); } catch { return { error: OFFLINE }; }
+  if (r.status !== 200) return { error: (r.data && r.data.error) || 'Anmelden hat nicht geklappt.' };
+  store.auth = { token: r.data.token, name: r.data.profile.name, created: r.data.profile.created };
+  // Einstellungen und Tabs aus dem Konto übernehmen
+  try {
+    const d = await apiFetch('/data', { token: store.auth.token });
+    if (d.status === 200 && d.data && d.data.data) {
+      const cd = d.data.data;
+      if (cd.settings) store.settings = { ...store.settings, ...cd.settings };
+      if (cd.tabs && Array.isArray(cd.tabs.urls)) store.savedTabs = cd.tabs;
+    }
+  } catch {}
   saveStore(true);
-  return { ok: true, info: accountInfo() };
+  return { ok: true, info: accountInfo(), settings: store.settings };
 }
-function logout() {
-  store.current = null;
+async function logout() {
+  const tok = store.auth && store.auth.token;
+  store.auth = null;
   saveStore(true);
+  if (tok) { try { await apiFetch('/logout', { method: 'POST', token: tok }); } catch {} }
   return accountInfo();
+}
+let syncTimer;
+function scheduleSync() { if (!store.auth) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 1500); }
+async function pushSync() {
+  if (!store.auth) return;
+  try { await apiFetch('/data', { method: 'PUT', token: store.auth.token, body: { settings: store.settings, tabs: store.savedTabs } }); } catch {}
+}
+async function refreshAuth() {
+  if (!store.auth) return;
+  try {
+    const me = await apiFetch('/me', { token: store.auth.token });
+    if (me.status === 401) { store.auth = null; saveStore(true); send('account', accountInfo()); return; }
+    if (me.status === 200) {
+      const d = await apiFetch('/data', { token: store.auth.token });
+      if (d.status === 200 && d.data && d.data.data && d.data.data.settings) {
+        store.settings = { ...store.settings, ...d.data.data.settings };
+        saveStore();
+        send('settings', store.settings);
+      }
+    }
+  } catch {}
 }
 
 // ---------- Verlauf + Kacheln ----------
@@ -131,6 +170,46 @@ function topSites() {
     if (!sites.some((s) => hostOf(s.url) === host)) sites.push({ url, name: siteName(host) });
   }
   return [PINNED, ...sites];
+}
+
+// ---------- Suchvorschläge (über DuckDuckGo, respektiert den VPN) ----------
+async function suggest(q) {
+  q = String(q || '').trim();
+  if (!q || !store.settings.suggestions) return [];
+  try {
+    const ses = session.fromPartition(PARTITION);
+    const res = await ses.fetch('https://duckduckgo.com/ac/?q=' + encodeURIComponent(q) + '&kl=wt-wt');
+    const arr = await res.json();
+    return Array.isArray(arr) ? arr.map((x) => x.phrase).filter(Boolean).slice(0, 8) : [];
+  } catch { return []; }
+}
+
+// ---------- Werkzeuge (legale Browser-Tools) ----------
+async function toolHeaders(url) {
+  if (!/^https?:/i.test(url)) return { error: 'Im aktuellen Tab ist keine Webseite offen.' };
+  try {
+    const ses = session.fromPartition(PARTITION);
+    const res = await ses.fetch(url, { method: 'GET' });
+    const headers = {};
+    res.headers.forEach((v, k) => { headers[k] = v; });
+    return { status: res.status, url: res.url, headers };
+  } catch (e) { return { error: 'Konnte die Seite nicht laden: ' + e.message }; }
+}
+async function toolCookies(url) {
+  if (!/^https?:/i.test(url)) return [];
+  try {
+    const ses = session.fromPartition(PARTITION);
+    const cs = await ses.cookies.get({ url });
+    return cs.map((c) => ({ name: c.name, value: c.value, domain: c.domain, secure: !!c.secure, httpOnly: !!c.httpOnly }));
+  } catch { return []; }
+}
+function toolSetUA(ua) {
+  const ses = session.fromPartition(PARTITION);
+  ua = String(ua || '').trim();
+  if (!ua) { ua = ses.getUserAgent().replace(UA_SUFFIX_RE, ''); }
+  ses.setUserAgent(ua);
+  app.userAgentFallback = ua;
+  return ua;
 }
 
 // ---------- Tracker- und Werbeblocker (blockiert nie ganze Seiten) ----------
@@ -293,14 +372,15 @@ app.whenReady().then(async () => {
 
   // Downloads: unbegrenzt, mit oder ohne Konto
   ses.on('will-download', (_e, item) => {
-    const acc = currentAccount();
-    if (acc) { acc.downloads = (acc.downloads || 0) + 1; saveStore(); }
+    store.downloads = (store.downloads || 0) + 1;
+    saveStore();
     item.setSavePath(path.join(app.getPath('downloads'), item.getFilename()));
     item.once('done', (_ev, state) => send('download', item.getFilename(), state, accountInfo()));
   });
 
   createWindow();
   setupBlocker(ses);
+  refreshAuth();
 });
 
 app.on('web-contents-created', (_e, contents) => {
@@ -350,6 +430,26 @@ ipcMain.handle('account:register', (_e, n, p) => register(n, p));
 ipcMain.handle('account:login', (_e, n, p) => login(n, p));
 ipcMain.handle('account:logout', () => logout());
 
+ipcMain.handle('settings:get', () => store.settings);
+ipcMain.handle('settings:set', (_e, patch) => {
+  store.settings = { ...store.settings, ...(patch || {}) };
+  saveStore();
+  scheduleSync();
+  return store.settings;
+});
+
+ipcMain.on('tabs:save', (_e, data) => {
+  if (data && Array.isArray(data.urls)) { store.savedTabs = data; saveStore(); scheduleSync(); }
+});
+ipcMain.handle('tabs:get', () => ({ restore: !!store.settings.restoreTabs, urls: store.savedTabs.urls || [], active: store.savedTabs.active || 0 }));
+
+ipcMain.handle('suggest:get', (_e, q) => suggest(q));
+
+ipcMain.handle('tools:headers', (_e, url) => toolHeaders(url));
+ipcMain.handle('tools:cookies', (_e, url) => toolCookies(url));
+ipcMain.handle('tools:setUA', (_e, ua) => toolSetUA(ua));
+ipcMain.handle('tools:getUA', () => session.fromPartition(PARTITION).getUserAgent());
+
 ipcMain.handle('history:get', (_e, q) => {
   const query = String(q || '').toLowerCase();
   const list = store.history.slice().reverse();
@@ -370,6 +470,5 @@ ipcMain.handle('history:clear', async (_e, alsoCookies) => {
   }
   return true;
 });
-
 
 ipcMain.on('open-external', (_e, url) => { if (/^https?:/i.test(url)) shell.openExternal(url); });

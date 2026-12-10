@@ -189,3 +189,46 @@ kbd { color: var(--muted); font: inherit; font-size: 11px; }
   background: #2a2d38; border: 1px solid #3a3d4a; padding: 10px 16px; border-radius: 10px;
   max-width: 70%; box-shadow: 0 10px 30px rgba(0,0,0,.4);
 }
+
+/* ---------- Suchvorschläge ---------- */
+#urlform { position: relative; }
+#suggest {
+  position: absolute; left: -6px; right: -6px; top: calc(100% + 8px); z-index: 25;
+  background: #23252f; border: 1px solid #353845; border-radius: 12px; padding: 6px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.45); max-height: 340px; overflow-y: auto;
+}
+.sug { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: var(--text); }
+.sug:hover, .sug.sel { background: var(--field-hover); }
+.sug svg { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
+.sug .q { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug .tag { color: var(--muted); font-size: 11px; }
+
+/* ---------- Menü-Trenner ---------- */
+.menu-sep { height: 1px; background: var(--line); margin: 6px 8px; }
+
+/* ---------- Einstellungen ---------- */
+.setting { display: flex; align-items: center; gap: 14px; padding: 12px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.setting:last-child { border-bottom: none; }
+.setting > div:first-child { flex: 1; }
+.switch { appearance: none; -webkit-appearance: none; width: 42px; height: 24px; border-radius: 12px; background: var(--field); position: relative; cursor: pointer; flex-shrink: 0; transition: background .15s; border: none; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { left: 21px; }
+.sync-note { display: flex; align-items: center; gap: 7px; }
+.mini { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* ---------- Werkzeuge ---------- */
+.tool-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+.tool-tabs button { background: var(--field); border: none; color: var(--muted); padding: 6px 12px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 13px; }
+.tool-tabs button:hover { background: var(--field-hover); color: var(--text); }
+.tool-tabs button.on { background: var(--accent); color: #fff; }
+#tool-body { display: flex; flex-direction: column; gap: 10px; }
+#tool-body textarea { width: 100%; resize: vertical; min-height: 70px; background: var(--field); border: 1px solid transparent; border-radius: 10px; color: var(--text); font: 13px/1.5 Consolas, "Cascadia Code", monospace; padding: 10px 12px; outline: none; user-select: text; }
+#tool-body textarea:focus { border-color: var(--accent); }
+#tool-body textarea.out { background: #0f1015; }
+.tool-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-note { color: var(--muted); font-size: 12px; margin: 0; }
+.kv { width: 100%; border-collapse: collapse; font-size: 12px; user-select: text; display: block; max-height: 320px; overflow-y: auto; }
+.kv tr { border-bottom: 1px solid var(--line); }
+.kv td { padding: 6px 8px; vertical-align: top; word-break: break-all; }
+.kv td:first-child { color: var(--muted); white-space: nowrap; width: 1%; }
